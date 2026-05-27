@@ -1,0 +1,69 @@
+* { box-sizing: border-box; }
+
+    body {
+      margin:0;
+      font-family: 'Poppins', sans-serif;
+      display:flex;
+      height:100vh;
+      background:#0f172a;
+      color:#fff;
+    }
+
+    #auth {
+      position:fixed;
+      inset:0;
+      background:#020617;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+      z-index:10;
+    }
+
+    #auth input {
+      padding:10px;
+      width:250px;
+      border-radius:5px;
+      border:none;
+    }
+
+    #auth button {
+      padding:10px;
+      width:250px;
+      border:none;
+      background:#38bdf8;
+      cursor:pointer;
+    }
+
+    #sidebar {
+      width:280px;
+      background:#020617;
+      padding:20px;
+      border-right:1px solid #1e293b;
+    }
+
+    #sidebar h2 { color:#38bdf8; }
+
+    .lesson {
+      padding:12px;
+      border-radius:8px;
+      margin-bottom:8px;
+      cursor:pointer;
+    }
+
+    .lesson:hover { background:#1e293b; }
+    .active { background:#38bdf8; color:#020617; }
+
+    #main { flex:1; display:flex; flex-direction:column; }
+
+    header { padding:15px; border-bottom:1px solid #1e293b; }
+
+    .progress { height:6px; background:#1e293b; }
+    .progress-bar { height:6px; background:#38bdf8; width:0%; }
+
+    #content { padding:30px; flex:1; }
+
+    .controls { display:flex; justify-content:space-between; padding:15px; }
+
+    button { padding:10px; border:none; cursor:pointer; }

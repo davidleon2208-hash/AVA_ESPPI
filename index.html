@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plataforma de Cursos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Firebase (versão compat para facilitar) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.13.0/firebase-analytics.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin:0;
+      font-family: 'Poppins', sans-serif;
+      display:flex;
+      height:100vh;
+      background:#0f172a;
+      color:#fff;
+    }
+
+    #auth {
+      position:fixed;
+      inset:0;
+      background:#020617;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
+      z-index:10;
+    }
+
+    #auth input {
+      padding:10px;
+      width:250px;
+      border-radius:5px;
+      border:none;
+    }
+
+    #auth button {
+      padding:10px;
+      width:250px;
+      border:none;
+      background:#38bdf8;
+      cursor:pointer;
+    }
+
+    #sidebar {
+      width:280px;
+      background:#020617;
+      padding:20px;
+      border-right:1px solid #1e293b;
+    }
+
+    #sidebar h2 { color:#38bdf8; }
+
+    .lesson {
+      padding:12px;
+      border-radius:8px;
+      margin-bottom:8px;
+      cursor:pointer;
+    }
+
+    .lesson:hover { background:#1e293b; }
+    .active { background:#38bdf8; color:#020617; }
+
+    #main { flex:1; display:flex; flex-direction:column; }
+
+    header { padding:15px; border-bottom:1px solid #1e293b; }
+
+    .progress { height:6px; background:#1e293b; }
+    .progress-bar { height:6px; background:#38bdf8; width:0%; }
+
+    #content { padding:30px; flex:1; }
+
+    .controls { display:flex; justify-content:space-between; padding:15px; }
+
+    button { padding:10px; border:none; cursor:pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="auth">
+    <h2>Login</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+    <button onclick="register()">Cadastrar</button>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <h2>🚀 Curso HTML</h2>
+    <div id="lessonList"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <header>
+      <h3 id="title">Bem-vindo</h3>
+    </header>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="content">
+      <p>Selecione uma aula</p>
+    </div>
+
+    <div class="controls">
+      <button onclick="prevLesson()">⬅</button>
+      <button onclick="nextLesson()">➡</button>
+    </div>
+  </div>
+
+  <script>
+    // 🔥 CONFIG FIREBASE (SUBSTITUA PELOS SEUS DADOS)
+  const firebaseConfig = {
+    apiKey: "AIzaSyAMQWTyjhYSQPE9D0_kkZvU4Euy2dVQU38",
+    authDomain: "ava-esppi.firebaseapp.com",
+    projectId: "ava-esppi",
+    storageBucket: "ava-esppi.firebasestorage.app",
+    messagingSenderId: "444071984651",
+    appId: "1:444071984651:web:8c88971cf1d9fd0f64910e",
+    measurementId: "G-649E9Y1LGL"
+  };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+
+    const lessons = [
+      { title:"Introdução", content:"<h2>Bem-vindo!</h2>" },
+      { title:"Tags", content:"<p>Tags estruturam o HTML</p>" },
+      { title:"Links", content:"<p>Use &lt;a&gt;</p>" }
+    ];
+
+    let current = 0;
+
+    function renderList(){
+      const list = document.getElementById("lessonList");
+      list.innerHTML = "";
+
+      lessons.forEach((l, i)=>{
+        const div = document.createElement("div");
+        div.className = "lesson" + (i===current?" active":"");
+        div.innerText = l.title;
+        div.onclick = ()=>loadLesson(i);
+        list.appendChild(div);
+      });
+    }
+
+    function loadLesson(i){
+      current = i;
+      document.getElementById("title").innerText = lessons[i].title;
+      document.getElementById("content").innerHTML = lessons[i].content;
+      updateProgress();
+      renderList();
+      saveProgress();
+    }
+
+    function nextLesson(){ if(current < lessons.length-1) loadLesson(current+1); }
+    function prevLesson(){ if(current > 0) loadLesson(current-1); }
+
+    function updateProgress(){
+      const percent = ((current+1)/lessons.length)*100;
+      document.getElementById("progressBar").style.width = percent+"%";
+    }
+
+    // 🔐 LOGIN
+    function register(){
+      auth.createUserWithEmailAndPassword(email.value, password.value)
+        .then(()=>alert("Conta criada"))
+        .catch(e=>alert(e.message));
+    }
+
+    function login(){
+      auth.signInWithEmailAndPassword(email.value, password.value)
+        .catch(e=>alert(e.message));
+    }
+
+    // 👤 SESSÃO
+    auth.onAuthStateChanged(user=>{
+      if(user){
+        document.getElementById("auth").style.display="none";
+        loadUserProgress(user);
+      }
+    });
+
+    function saveProgress(){
+      const user = auth.currentUser;
+      if(user){
+        db.collection("progress").doc(user.uid).set({ lesson: current });
+      }
+    }
+
+    function loadUserProgress(user){
+      db.collection("progress").doc(user.uid).get()
+        .then(doc=>{
+          if(doc.exists){ loadLesson(doc.data().lesson); }
+          else{ loadLesson(0); }
+        });
+    }
+
+    renderList();
+  </script>
+
+</body>
+</html>
